@@ -30,3 +30,6 @@ API docs: https://ai.google.dev/gemini-api/docs
 
 ## Online private assistant
 https://jarvis-ultron-personal-ai.bigflounder33.chatgpt.site
+
+## Standalone GitHub Pages edition
+The generated static site lives in `docs/`. Rebuild it with `npm run build:pages` after changing the shared web source. Configure GitHub **Settings → Pages → Deploy from a branch → main → /docs**. The expected project URL is https://pkhunter47.github.io/DualCore-JARVIS-ULTRON/ once Pages is enabled and deployed. No ChatGPT Site or backend is required. Each visitor supplies their own Gemini API key in Preferences; the key is held in the current tab's memory and sent directly to Google, never committed or saved to browser storage. For privacy and billing, use a dedicated key restricted to the Gemini API. A public site cannot conceal a shared API key, so do not hard-code one. The server-based edition remains available for private hosting.
