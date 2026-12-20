@@ -3,7 +3,7 @@ A personal AI workspace based on two original HTML assistants. Choose a persona 
 
 ## Features
 - Two distinct personas and themes, separate browser-local chat history
-- Speech-to-text and spoken replies, English/Bangla voice options subject to browser support
+- Speech-to-text and spoken replies, English/Bangla/Hindi voice options subject to browser support. Automatic JARVIS voice prefers Microsoft Ryan Online (Natural), British English, pitch 0.85 and speed 1.0. Automatic ULTRON voice prefers Microsoft Guy Online (Natural), American English, pitch 0.65 and speed 0.90. Preferences include separate manual voice selections and preview buttons. Microsoft Edge is recommended; actual voices and pitch support depend on the browser/device. No additional TTS API key is needed. These are synthetic voice styles, not exact movie actor voices.
 - PDF, image, audio, text/code, CSV, DOCX and XLSX attachments (Office documents are extracted as text; complex layout/formulas may not be represented)
 - Google Search grounding when available, with source links
 - Local task checklist, downloadable Markdown replies/conversations
