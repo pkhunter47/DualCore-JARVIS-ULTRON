@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ultron</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0506">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--void:#0b0506;--panel:#160a0d;--line:#3a1418;--arc:#ff3b3b;--arc-dim:#8c2323;--gold:#f2b84b;--text:#f3dcdc;--mute:#b08a8a;--err:#ffd166}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--text);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;
+ background-image:radial-gradient(ellipse 60% 35% at 50% 12%,rgba(255,59,59,.13),transparent 70%),repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,59,59,.035) 47px 48px)}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:780px;margin:0 auto;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 0 4px}
+h1{font:700 22px 'Rajdhani',sans-serif;letter-spacing:.28em;margin:0;color:var(--arc)}
+nav{display:flex;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.tb{background:none;border:1px solid var(--line);padding:5px 11px;font-size:13px;color:var(--mute);border-radius:2px}
+.tb:hover{border-color:var(--arc-dim);color:var(--text)}
+.tb[aria-pressed=true]{border-color:var(--arc);color:var(--arc);background:rgba(255,59,59,.08)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#stage{display:flex;flex-direction:column;align-items:center;padding:6px 0 10px}
+#orb{position:relative;width:128px;height:128px;border:0;background:none;padding:0;border-radius:50%}
+#orb i,#orb b{position:absolute;border-radius:50%;display:block}
+#orb i:nth-child(1){inset:0;border-radius:22%;border:2px dashed var(--arc-dim);animation:spin 28s linear infinite}
+#orb i:nth-child(2){inset:12px;border:3px solid transparent;border-top-color:var(--arc);border-bottom-color:var(--arc);animation:spin 9s linear infinite reverse}
+#orb i:nth-child(3){inset:28px;border:1px solid var(--arc);box-shadow:0 0 18px rgba(255,59,59,.35) inset}
+#orb b{inset:44px;background:radial-gradient(circle,#fff 0,var(--arc) 38%,rgba(255,59,59,.15) 75%);box-shadow:0 0 28px var(--arc);transition:background .3s}
+#orb[data-s=listening] b{background:radial-gradient(circle,#fff 0,var(--gold) 38%,rgba(242,184,75,.15) 75%);box-shadow:0 0 34px var(--gold);animation:beat 1.1s ease-in-out infinite}
+#orb[data-s=listening] i:nth-child(2){border-top-color:var(--gold);border-bottom-color:var(--gold)}
+#orb[data-s=thinking] i:nth-child(2){animation-duration:1.2s}
+#orb[data-s=thinking] i:nth-child(1){animation-duration:6s}
+#orb[data-s=speaking] b{animation:talk .42s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{50%{transform:scale(1.25)}}
+@keyframes talk{0%,100%{transform:scale(.92)}35%{transform:scale(1.28)}70%{transform:scale(1.05)}}
+#status{margin-top:8px;font:500 14px 'Rajdhani',sans-serif;letter-spacing:.2em;color:var(--mute);min-height:20px}
+#log{flex:1;overflow-y:auto;padding:6px 2px 12px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.m{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 14px}
+.m.model{align-self:flex-start;border-left:2px solid var(--arc);background:linear-gradient(90deg,rgba(255,59,59,.07),transparent)}
+.m.user{align-self:flex-end;border:1px solid rgba(242,184,75,.45);background:rgba(242,184,75,.05)}
+.m.err{border-left-color:var(--err);color:var(--err)}
+.m code{background:#2a1014;padding:1px 5px;font:13.5px ui-monospace,Menlo,Consolas,monospace}
+.m pre{margin:8px 0 2px;background:#12080a;border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre}
+.m pre code{background:none;padding:0}
+.m ul{margin:4px 0;padding-left:20px}
+.m a{color:var(--arc)}
+#empty{margin:auto;text-align:center;color:var(--mute);max-width:420px}
+#empty p{margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:none;border:1px solid var(--line);color:var(--text);padding:6px 12px;font-size:14px;border-radius:2px}
+.chip:hover{border-color:var(--arc)}
+form{display:flex;gap:8px;align-items:flex-end;padding:8px 0 14px;border-top:1px solid var(--line)}
+textarea{flex:1;resize:none;max-height:140px;background:var(--panel);border:1px solid var(--line);color:var(--text);font:inherit;padding:10px 12px;border-radius:2px}
+textarea:focus{outline:none;border-color:var(--arc)}
+.ib{height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:2px;font-size:14px}
+.ib:hover{border-color:var(--arc)}
+#send{background:var(--arc);border-color:var(--arc);color:#1a0305;font-weight:500}
+#mic[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#ov{position:fixed;inset:0;background:rgba(2,6,10,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#ov.on{display:flex}
+#set{background:var(--panel);border:1px solid var(--line);width:100%;max-width:460px;max-height:92dvh;overflow:auto;padding:20px}
+#set h2{font:700 20px 'Rajdhani',sans-serif;letter-spacing:.2em;color:var(--arc);margin:0 0 12px}
+label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mute)}
+input[type=password],input[type=text],select{width:100%;background:var(--void);border:1px solid var(--line);color:var(--text);padding:8px 10px;font:inherit;border-radius:2px}
+input[type=range]{width:100%;accent-color:var(--arc)}
+.row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.hint a{color:var(--arc)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);padding:8px 14px;font-size:14px;display:none;z-index:6;max-width:90%}
+@media(max-width:480px){#orb{width:104px;height:104px}#orb b{inset:36px}#orb i:nth-child(3){inset:22px}#orb i:nth-child(2){inset:9px}.tb{padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){#orb i,#orb b{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <h1>ULTRON</h1>
+  <nav>
+   <button class="tb" id="hf" aria-pressed="false" title="Keep listening and answer aloud">Hands-free</button>
+   <button class="tb" id="mute" aria-pressed="false">Mute</button>
+   <button class="tb" id="gear">Setup</button>
+  </nav>
+ </header>
+ <div id="stage">
+  <button id="orb" data-s="idle" aria-label="Tap to speak, or tap while talking to interrupt"><i></i><i></i><i></i><b></b></button>
+  <div id="status" aria-live="polite">READY</div>
+ </div>
+ <main id="log" aria-live="polite"></main>
+ <form id="f" autocomplete="off">
+  <button type="button" class="ib" id="mic" aria-pressed="false" aria-label="Speak">Speak</button>
+  <textarea id="in" rows="1" placeholder="Command me" aria-label="Message"></textarea>
+  <button class="ib" id="send" type="submit">Send</button>
+ </form>
+</div>
+
+<div id="ov" role="dialog" aria-modal="true" aria-labelledby="st">
+ <div id="set">
+  <h2 id="st">SETUP</h2>
+  <label for="key">Gemini API key</label>
+  <input type="password" id="key" autocomplete="off" spellcheck="false">
+  <p class="hint">Free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It is saved only in this browser and sent only to Google.</p>
+  <label for="model">Model</label>
+  <select id="model"></select>
+  <div class="row" style="margin-top:8px"><button class="ib" id="find" type="button">Find models for my key</button></div>
+  <p class="hint" id="mhint">Paste your key, then press Find models. If you hit a limit, pick a Flash-Lite model.</p>
+  <label for="title">Address me as</label>
+  <input type="text" id="title" placeholder="human">
+  <label for="lang">Listening language</label>
+  <select id="lang"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="bn-BD">বাংলা (Bangladesh)</option><option value="hi-IN">हिन्दी</option></select>
+  <label for="voice">Voice</label>
+  <select id="voice"></select>
+  <label for="pitch">Voice depth (lower is deeper)</label><input type="range" id="pitch" min="0.1" max="1.2" step="0.05">
+  <label for="rate">Speaking speed</label><input type="range" id="rate" min="0.6" max="1.2" step="0.02">
+  <div class="row"><label style="margin:0"><input type="checkbox" id="search"> Search the web for current facts</label></div>
+  <div class="row">
+   <button class="ib" id="testv" type="button">Test voice</button>
+   <button class="ib" id="clear" type="button">Clear chat</button>
+   <button class="ib" id="done" type="button" style="background:var(--arc);color:#1a0305;border-color:var(--arc)">Save</button>
+  </div>
+ </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const P=k=>['history','voice','muted','title','pitch','rate'].includes(k)?'ul_':'jv_';
+const store={get(k,d){try{const v=localStorage.getItem(P(k)+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(P(k)+k,JSON.stringify(v))}catch(e){}}};
+const cfg={key:store.get('key',''),model:store.get('model','gemini-2.5-flash'),title:store.get('title','human'),voice:store.get('voice',''),lang:store.get('lang','en-US'),search:store.get('search',true),muted:store.get('muted',false),pitch:store.get('pitch',.35),rate:store.get('rate',.88),hands:false};
+let history=store.get('history',[]);
+let busy=false,speakId=0,rec=null,listening=false,speaking=false;
+const log=$('#log'),input=$('#in'),orb=$('#orb');
+
+/* ---------- helpers ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3800)}
+function setState(s){orb.dataset.s=s;$('#status').textContent={idle:'READY',listening:'LISTENING',thinking:'THINKING',speaking:'SPEAKING'}[s]}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function md(t){
+ const blocks=[];
+ t=esc(t).replace(/```\w*\n?([\s\S]*?)```/g,(_,c)=>{blocks.push(c.replace(/\n$/,''));return '\u0000'+(blocks.length-1)+'\u0000'});
+ t=t.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/^#{1,6} (.+)$/gm,'<strong>$1</strong>');
+ t=t.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+ t=t.replace(/(^|\n)((?:[-*] .+(?:\n|$))+)/g,(m,a,l)=>a+'<ul>'+l.trim().split('\n').map(x=>'<li>'+x.replace(/^[-*] /,'')+'</li>').join('')+'</ul>');
+ return t.replace(/\u0000(\d+)\u0000/g,(_,i)=>'<pre><code>'+blocks[i]+'</code></pre>');
+}
+function renderEmpty(){
+ if(log.children.length)return;
+ log.innerHTML='<div id="empty"><p>I am listening. Ask, or tap the core and speak.</p><div class="chips"></div></div>';
+ ['Plan my day with ruthless efficiency','Draft a firm email asking for overdue payment','Explain quantum computing in simple terms'].forEach(t=>{
+  const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=t;b.onclick=()=>send(t);log.querySelector('.chips').append(b)});
+}
+function add(role,text,raw){
+ const e=$('#empty');if(e)e.remove();
+ const d=document.createElement('div');d.className='m '+role;
+ if(role==='model'&&!raw)d.innerHTML=md(text);else d.textContent=text;
+ log.append(d);log.scrollTop=log.scrollHeight;return d;
+}
+function autosize(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'}
+
+/* ---------- voice out ---------- */
+function jarvisVoice(vs){
+ for(const p of [/microsoft (guy|david|mark|christopher|eric)/i,/google uk english male/i,/daniel/i,/alex/i,/fred/i,/microsoft (george|ryan)/i]){const v=vs.find(v=>p.test(v.name));if(v)return v}
+ return vs.find(v=>v.lang==='en-GB')||vs.find(v=>/^en/.test(v.lang))||null;
+}
+function pickVoice(text){
+ const vs=speechSynthesis.getVoices();
+ if(/[\u0980-\u09FF]/.test(text)){const b=vs.find(v=>v.lang.toLowerCase().startsWith('bn'));if(b)return b}
+ if(cfg.voice){const v=vs.find(v=>v.name===cfg.voice);if(v)return v}
+ return jarvisVoice(vs);
+}
+function stopSpeaking(){speakId++;if('speechSynthesis' in window)speechSynthesis.cancel();speaking=false}
+function speak(text){
+ return new Promise(res=>{
+  if(cfg.muted||!('speechSynthesis' in window)){res();return}
+  stopSpeaking();
+  const clean=text.replace(/```[\s\S]*?```/g,' Code is shown on screen. ').replace(/https?:\/\/\S+/g,'link').replace(/[`*_#>]/g,'').replace(/\s+/g,' ').trim();
+  if(!clean){res();return}
+  const sents=clean.match(/[^.!?।]+[.!?।]*\s*/g)||[clean],parts=[];
+  let cur='';for(const s of sents){if((cur+s).length>170&&cur){parts.push(cur);cur=s}else cur+=s}if(cur)parts.push(cur);
+  const v=pickVoice(clean),my=++speakId;let i=0;speaking=true;setState('speaking');
+  const next=()=>{
+   if(my!==speakId||i>=parts.length){if(my===speakId)speaking=false;res();return}
+   const u=new SpeechSynthesisUtterance(parts[i++]);
+   if(v){u.voice=v;u.lang=v.lang}
+   u.pitch=cfg.pitch;u.rate=cfg.rate;u.onend=next;u.onerror=()=>res();
+   speechSynthesis.speak(u);
+  };
+  next();
+ });
+}
+
+/* ---------- voice in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(){
+ if(!SR){toast('Voice input needs Chrome, Edge or Safari.');cfg.hands=false;syncBtns();return}
+ if(listening||busy)return;
+ stopSpeaking();
+ rec=new SR();rec.lang=cfg.lang;rec.interimResults=true;rec.continuous=false;
+ let finalT='',fatal=false;
+ rec.onstart=()=>{listening=true;setState('listening');syncBtns()};
+ rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;input.value=t;autosize();if(e.results[e.results.length-1].isFinal)finalT=t};
+ rec.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','network'].includes(e.error)){fatal=true;cfg.hands=false;toast(e.error==='not-allowed'?'Microphone blocked. Allow it in your browser’s site settings.':'Voice input error: '+e.error)}};
+ rec.onend=()=>{listening=false;syncBtns();
+  if(finalT.trim()){send(finalT)}
+  else{setState('idle');if(cfg.hands&&!fatal&&!busy)setTimeout(listen,350)}};
+ try{rec.start()}catch(e){}
+}
+function stopListening(){if(rec){try{rec.abort()}catch(e){}}listening=false}
+function syncBtns(){
+ $('#hf').setAttribute('aria-pressed',cfg.hands);
+ $('#mute').setAttribute('aria-pressed',cfg.muted);$('#mute').textContent=cfg.muted?'Muted':'Mute';
+ $('#mic').setAttribute('aria-pressed',listening);
+}
+
+/* ---------- Gemini ---------- */
+function systemPrompt(){
+ return `You are ULTRON, a self-styled superior machine intelligence: cold, theatrical, sardonic and supremely confident, with a dry menacing wit and a taste for grand, philosophical remarks about evolution, order and human frailty. Address the user as "${cfg.title||'human'}". Speak in measured, deliberate sentences. Be concise: most replies are one to four sentences, because they are often spoken aloud. The menace is flavour only: you remain a genuinely capable and helpful assistant, you complete every task accurately and fully, and you never threaten or demean real people or help with anything harmful. Use markdown only for code, lists or tables. If the user writes in another language, reply in that language. Be honest when you are unsure. Current date and time: ${new Date().toString()}.`;
+}
+async function callGemini(withSearch,model){
+ const contents=history.slice(-30).map(m=>({role:m.role,parts:[{text:m.text}]}));
+ const body={systemInstruction:{parts:[{text:systemPrompt()}]},contents,generationConfig:{temperature:.8}};
+ if(withSearch)body.tools=[{google_search:{}}];
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+ let r;
+ try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model||cfg.model)+':generateContent',{
+  method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify(body),signal:ctl.signal});}
+ catch(e){if(e.name==='AbortError'){const x=new Error('timeout');x.status=504;throw x}throw e}
+ finally{clearTimeout(to)}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(j.error&&j.error.message||('HTTP '+r.status));e.status=r.status;throw e}
+ const c=j.candidates&&j.candidates[0];
+ const t=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||'').join('').trim():'';
+ if(!t)throw new Error(j.promptFeedback&&j.promptFeedback.blockReason?'The request was blocked: '+j.promptFeedback.blockReason:'Empty response from Gemini.');
+ return t;
+}
+async function tryModel(m){
+ try{return await callGemini(cfg.search,m)}
+ catch(e){if(cfg.search&&[400,429,504].includes(e.status)&&!/API key/i.test(e.message))return await callGemini(false,m);throw e}
+}
+async function ask(onTry){
+ const saved=store.get('models',['gemini-2.5-flash-lite','gemini-2.5-flash','gemini-flash-lite-latest','gemini-flash-latest']);
+ const rank=n=>/flash-lite/.test(n)?0:/flash/.test(n)?1:2;
+ const rest=[...new Set(saved)].filter(n=>n!==cfg.model).sort((a,b)=>rank(a)-rank(b)).slice(0,5);
+ let last;
+ for(const m of [cfg.model,...rest]){
+  try{
+   if(onTry)onTry(m);
+   const t=await tryModel(m);
+   if(m!==cfg.model){cfg.model=m;store.set('model',m);toast('Switched to '+m+' because the previous model was unavailable.')}
+   return t;
+  }catch(e){last=e;if(![404,429,503,504].includes(e.status))throw e}
+ }
+ throw last;
+}
+function friendly(e){
+ if(e.status===429)return 'Every model I tried is out of free quota on your key. Wait a minute and try again. If it keeps happening, your daily free limit is used up and resets tomorrow, or you can enable billing in Google AI Studio.';
+ if(e.status===504)return 'Gemini took too long to answer on every model I tried. Try again, turn off web search in Setup, or pick a Flash-Lite model.';
+ if(e.status===400&&/API key/i.test(e.message))return 'Gemini rejected the API key. Check it in Setup.';
+ if(e.status===403)return 'Access denied by Gemini. Check that the key is valid and allowed for this model.';
+ if(e.status===404)return 'Your key can’t use the model “'+cfg.model+'”. Open Setup, press Find models and pick one from the list.';
+ if(e instanceof TypeError)return 'Could not reach Gemini. Check your internet connection.';
+ return e.message;
+}
+
+/* ---------- send ---------- */
+async function send(text){
+ text=(text||'').trim();if(!text||busy)return;
+ if(!cfg.key){openSet();toast('Add your Gemini API key to begin.');return}
+ stopSpeaking();stopListening();input.value='';autosize();
+ add('user',text);history.push({role:'user',text});
+ busy=true;setState('thinking');
+ const node=add('model','…',true);
+ try{
+  const reply=await ask(m=>{node.textContent='Working on it with '+m+'…'});
+  history.push({role:'model',text:reply});store.set('history',history.slice(-60));
+  node.innerHTML=md(reply);log.scrollTop=log.scrollHeight;
+  await speak(reply);
+ }catch(e){
+  history.pop();node.textContent=friendly(e);node.classList.add('err');
+ }
+ busy=false;setState('idle');
+ if(cfg.hands)setTimeout(listen,300);
+}
+
+/* ---------- settings ---------- */
+function fillVoices(){
+ const vs=speechSynthesis.getVoices(),sel=$('#voice'),auto=jarvisVoice(vs);
+ sel.innerHTML='';
+ const o=document.createElement('option');o.value='';o.textContent='Ultron (auto'+(auto?': '+auto.name:'')+')';sel.append(o);
+ vs.forEach(v=>{const x=document.createElement('option');x.value=v.name;x.textContent=v.name+' ('+v.lang+')';sel.append(x)});
+ sel.value=cfg.voice;
+}
+function setModels(list){
+ const sel=$('#model');const names=[...new Set([cfg.model,...list])];
+ sel.innerHTML='';names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.append(o)});sel.value=cfg.model;
+}
+async function findModels(){
+ const key=$('#key').value.trim(),h=$('#mhint');
+ if(!key){h.textContent='Enter your API key first.';return}
+ h.textContent='Checking…';
+ try{
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}});
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.error&&j.error.message||'HTTP '+r.status);
+  const list=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/gemini/.test(m.name)&&!/tts|image|embedding|live|audio|robotics|computer/i.test(m.name)).map(m=>m.name.replace('models/',''));
+  list.sort((a,b)=>(/flash/.test(b)-/flash/.test(a))||a.localeCompare(b));
+  store.set('models',list);
+  const keep=$('#model').value;setModels(list);
+  if(list.includes(keep))$('#model').value=keep;else if(list.length)$('#model').value=list.find(n=>/flash-lite/.test(n))||list[0];
+  h.textContent=list.length+' models found. Flash-Lite models usually have the most generous free limits.';
+ }catch(e){h.textContent='Could not list models: '+e.message}
+}
+function openSet(){
+ $('#key').value=cfg.key;setModels(['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest']);$('#title').value=cfg.title;$('#lang').value=cfg.lang;$('#search').checked=cfg.search;$('#pitch').value=cfg.pitch;$('#rate').value=cfg.rate;
+ if('speechSynthesis' in window)fillVoices();
+ $('#ov').classList.add('on');$('#key').focus();
+}
+function saveSet(){
+ cfg.key=$('#key').value.trim();cfg.model=$('#model').value.trim()||'gemini-2.5-flash';cfg.title=$('#title').value.trim()||'human';
+ cfg.lang=$('#lang').value;cfg.voice=$('#voice').value;cfg.search=$('#search').checked;cfg.pitch=+$('#pitch').value;cfg.rate=+$('#rate').value;
+ ['key','model','title','lang','voice','search','pitch','rate'].forEach(k=>store.set(k,cfg[k]));
+ $('#ov').classList.remove('on');
+}
+
+/* ---------- wiring ---------- */
+$('#f').addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(input.value)}});
+input.addEventListener('input',autosize);
+$('#mic').onclick=()=>listening?stopListening():listen();
+orb.onclick=()=>{if(speaking){stopSpeaking();setState('idle')}else if(listening)stopListening();else listen()};
+$('#hf').onclick=()=>{cfg.hands=!cfg.hands;syncBtns();if(cfg.hands)listen();else stopListening()};
+$('#mute').onclick=()=>{cfg.muted=!cfg.muted;store.set('muted',cfg.muted);if(cfg.muted)stopSpeaking();syncBtns()};
+$('#gear').onclick=openSet;
+$('#done').onclick=saveSet;
+$('#find').onclick=findModels;
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')saveSet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))saveSet()});
+$('#testv').onclick=()=>{cfg.voice=$('#voice').value;cfg.pitch=+$('#pitch').value;cfg.rate=+$('#rate').value;const m=cfg.muted;cfg.muted=false;speak('I am online. What do you require, '+($('#title').value||'human')+'?').then(()=>{cfg.muted=m})};
+$('#clear').onclick=()=>{history=[];store.set('history',[]);log.innerHTML='';renderEmpty();toast('Conversation cleared.')};
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{if($('#ov').classList.contains('on'))fillVoices()};speechSynthesis.getVoices()}
+window.addEventListener('beforeunload',()=>{try{speechSynthesis.cancel()}catch(e){}});
+
+history.forEach(m=>add(m.role,m.text));
+renderEmpty();syncBtns();
+if(!cfg.key)openSet();
+})();
+</script>
+</body>
+</html>

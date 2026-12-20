@@ -1,0 +1,4 @@
+import {createServer} from 'node:http';import {readFileSync} from 'node:fs';
+const {default:worker}=await import('../dist/server/index.js');
+const env={...process.env};try{for(const l of readFileSync('.env','utf8').split(/\r?\n/)){const m=l.match(/^([A-Z_]+)=(.*)$/);if(m&&!env[m[1]])env[m[1]]=m[2].trim()}}catch{}
+createServer(async(req,res)=>{try{const parts=[];let n=0;for await(const p of req){n+=p.length;if(n>15_000_000){res.writeHead(413);res.end('Too large');return}parts.push(p)}const r=new Request('http://'+req.headers.host+req.url,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:Buffer.concat(parts)});const out=await worker.fetch(r,env);res.writeHead(out.status,Object.fromEntries(out.headers));res.end(Buffer.from(await out.arrayBuffer()))}catch{res.writeHead(500);res.end('Server error')}}).listen(8787,'127.0.0.1',()=>console.log('http://127.0.0.1:8787'));
